@@ -2,12 +2,23 @@ require('dotenv').config()
 const express = require('express')
 const connectDB = require('./config/db')
 const userRoutes = require('./routes/userRoutes')
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsdoc = require("swagger-jsdoc");
+const { swaggerConfig, swaggerUIOptions } = require('./config/swaggerConfig');
 
 const app = express()
 
+// Middleware
 app.use(express.json());
 
+// Database connection
 connectDB()
+
+// Swagger documentation setup
+const swaggerSpec = swaggerJsdoc(swaggerConfig);
+
+// Swagger UI middleware with custom options
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, swaggerUIOptions));
 
 app.use("/api/user", userRoutes)
 
